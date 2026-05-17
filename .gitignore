@@ -1,0 +1,13 @@
+# Go
+*.exe
+*.test
+*.out
+vendor/
+dist/
+
+# Env
+.env
+.env.local
+
+# Misc
+.DS_Store
