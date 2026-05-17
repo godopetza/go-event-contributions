@@ -1,8 +1,9 @@
 // Minimal webhook server showing how to wire up go-contribution-payments.
 //
 // Run:
-//   cp .env.example .env   # fill in your keys
-//   go run main.go
+//
+//	cp .env.example .env   # fill in your keys
+//	go run main.go
 //
 // Stripe will POST to /webhook after every payment event.
 package main
@@ -49,9 +50,9 @@ func handlePay(w http.ResponseWriter, r *http.Request) {
 	}
 
 	payment, err := provider.CreatePayment(r.Context(), contributions.ContributionRequest{
-		Amount:      1000,                  // $10.00 USD in cents
+		Amount:      1000, // $10.00 USD in cents
 		Currency:    "usd",
-		Reference:   "event_1_guest_42",    // your idempotency key
+		Reference:   "event_1_guest_42", // your idempotency key
 		Description: "Wedding contribution",
 		ReturnURL:   os.Getenv("SUCCESS_URL"),
 		CancelURL:   os.Getenv("CANCEL_URL"),

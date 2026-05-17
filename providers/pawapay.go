@@ -78,10 +78,10 @@ func (p *PawapayProvider) CreatePayment(ctx context.Context, req contributions.C
 	depositID := uuid.New().String()
 
 	body := map[string]interface{}{
-		"depositId":            depositID,
-		"amount":               ppAmount(req.Amount, req.Currency),
-		"currency":             strings.ToUpper(req.Currency),
-		"correspondent":        correspondent,
+		"depositId":     depositID,
+		"amount":        ppAmount(req.Amount, req.Currency),
+		"currency":      strings.ToUpper(req.Currency),
+		"correspondent": correspondent,
 		"payer": map[string]interface{}{
 			"type": "MMO",
 			"accountDetails": map[string]interface{}{
@@ -151,10 +151,10 @@ func (p *PawapayProvider) CheckStatus(ctx context.Context, paymentID string) (*c
 func (p *PawapayProvider) VerifyWebhook(_ context.Context, payload []byte, _ string) (*contributions.ContributionEvent, error) {
 	// Detect refund vs deposit by checking for refundId field first.
 	var probe struct {
-		RefundID  string `json:"refundId"`
-		DepositID string `json:"depositId"`
-		Status    string `json:"status"`
-		Currency  string `json:"currency"`
+		RefundID      string `json:"refundId"`
+		DepositID     string `json:"depositId"`
+		Status        string `json:"status"`
+		Currency      string `json:"currency"`
 		FailureReason *struct {
 			FailureCode string `json:"failureCode"`
 		} `json:"failureReason"`

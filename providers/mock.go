@@ -38,9 +38,14 @@ func NewMockProvider() *MockProvider {
 	}
 }
 
-func (m *MockProvider) WillSucceed()                { m.mu.Lock(); m.outcome = outcomeSuccess; m.mu.Unlock() }
-func (m *MockProvider) WillFail(reason string)      { m.mu.Lock(); m.outcome = outcomeFail; m.reason = reason; m.mu.Unlock() }
-func (m *MockProvider) WillPend()                   { m.mu.Lock(); m.outcome = outcomePend; m.mu.Unlock() }
+func (m *MockProvider) WillSucceed() { m.mu.Lock(); m.outcome = outcomeSuccess; m.mu.Unlock() }
+func (m *MockProvider) WillFail(reason string) {
+	m.mu.Lock()
+	m.outcome = outcomeFail
+	m.reason = reason
+	m.mu.Unlock()
+}
+func (m *MockProvider) WillPend() { m.mu.Lock(); m.outcome = outcomePend; m.mu.Unlock() }
 
 func (m *MockProvider) CreatePayment(_ context.Context, req contributions.ContributionRequest) (*contributions.ContributionPayment, error) {
 	m.mu.Lock()
