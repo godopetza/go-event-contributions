@@ -77,11 +77,13 @@ func (p *PawapayProvider) CreatePayment(ctx context.Context, req contributions.C
 
 	depositID := uuid.New().String()
 
+	// PawaPay v2 body: the operator lives in payer.accountDetails.provider, and
+	// v1's top-level "correspondent"/"statementDescription"/"customerTimestamp"
+	// are rejected as unsupported parameters.
 	body := map[string]interface{}{
-		"depositId":     depositID,
-		"amount":        ppAmount(req.Amount, req.Currency),
-		"currency":      strings.ToUpper(req.Currency),
-		"correspondent": correspondent,
+		"depositId": depositID,
+		"amount":    ppAmount(req.Amount, req.Currency),
+		"currency":  strings.ToUpper(req.Currency),
 		"payer": map[string]interface{}{
 			"type": "MMO",
 			"accountDetails": map[string]interface{}{
@@ -89,8 +91,9 @@ func (p *PawapayProvider) CreatePayment(ctx context.Context, req contributions.C
 				"provider":    correspondent,
 			},
 		},
-		"customerTimestamp":    time.Now().UTC().Format(time.RFC3339),
-		"statementDescription": ppTruncate(req.Description, 22),
+	}
+	if message := ppTruncate(req.Description, 22); message != "" {
+		body["customerMessage"] = message
 	}
 
 	var result struct {
