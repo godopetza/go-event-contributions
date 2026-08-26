@@ -92,7 +92,7 @@ func (p *PawapayProvider) CreatePayment(ctx context.Context, req contributions.C
 			},
 		},
 	}
-	if message := ppTruncate(req.Description, 22); message != "" {
+	if message := ppCustomerMessage(req.Description); message != "" {
 		body["customerMessage"] = message
 	}
 
@@ -307,4 +307,30 @@ func ppTruncate(s string, max int) string {
 		return s
 	}
 	return s[:max]
+}
+
+// ppCustomerMessage shapes free-form descriptions into what PawaPay v2
+// accepts for the SMS receipt: alphanumeric and spaces only, 4-22 chars.
+// Anything else ("PitchTZ booking PTZ-914579") gets its punctuation replaced
+// with spaces rather than rejected at the provider.
+func ppCustomerMessage(s string) string {
+	cleaned := make([]rune, 0, len(s))
+	lastSpace := false
+	for _, r := range s {
+		isAlnum := (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+		if isAlnum {
+			cleaned = append(cleaned, r)
+			lastSpace = false
+			continue
+		}
+		if !lastSpace && len(cleaned) > 0 {
+			cleaned = append(cleaned, ' ')
+			lastSpace = true
+		}
+	}
+	result := strings.TrimSpace(ppTruncate(strings.TrimSpace(string(cleaned)), 22))
+	if len(result) < 4 {
+		return ""
+	}
+	return result
 }
