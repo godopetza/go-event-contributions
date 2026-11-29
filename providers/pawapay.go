@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -293,9 +294,10 @@ func (p *PawapayProvider) do(req *http.Request, out any) error {
 
 // ── Amount formatting ─────────────────────────────────────────────────────────
 
-// PawaPay requires amounts as decimal strings (e.g. "10000.00").
-// Zero-decimal currencies (TZS, UGX, etc.) pass the value as-is;
-// two-decimal currencies (ZMW, GHS, etc.) divide by 100.
+// PawaPay takes amounts as decimal strings. Zero-decimal currencies (TZS, UGX,
+// etc.) must have no decimal part at all: "10000", not "10000.00", or PawaPay
+// rejects the deposit with INVALID_AMOUNT. Two-decimal currencies (ZMW, GHS,
+// etc.) divide by 100.
 var ppZeroDecimal = map[string]bool{
 	"TZS": true, "UGX": true, "RWF": true,
 	"XOF": true, "XAF": true, "GNF": true, "MGA": true,
@@ -303,7 +305,7 @@ var ppZeroDecimal = map[string]bool{
 
 func ppAmount(amount int64, currency string) string {
 	if ppZeroDecimal[strings.ToUpper(currency)] {
-		return fmt.Sprintf("%d.00", amount)
+		return strconv.FormatInt(amount, 10)
 	}
 	return fmt.Sprintf("%.2f", float64(amount)/100)
 }

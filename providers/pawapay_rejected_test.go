@@ -26,3 +26,12 @@ func TestPawapayRejectedDepositIsAnError(t *testing.T) {
 		t.Fatalf("accepted deposit failed: %v", err)
 	}
 }
+
+func TestPPAmountZeroDecimalHasNoFraction(t *testing.T) {
+	if got := ppAmount(1000, "TZS"); got != "1000" {
+		t.Fatalf("TZS amount = %q, want %q", got, "1000")
+	}
+	if got := ppAmount(5000, "ZMW"); got != "50.00" {
+		t.Fatalf("ZMW amount = %q, want %q", got, "50.00")
+	}
+}
