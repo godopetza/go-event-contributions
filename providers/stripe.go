@@ -57,6 +57,14 @@ func (p *StripeProvider) CreatePayment(_ context.Context, req contributions.Cont
 	for k, v := range req.Metadata {
 		params.AddMetadata(k, v)
 	}
+	// Copy the same metadata onto the PaymentIntent, so the charge carries it
+	// too. Other listeners on the same Stripe account only see charge
+	// metadata and use it to tell this payment apart from their own.
+	piMeta := map[string]string{"reference": req.Reference}
+	for k, v := range req.Metadata {
+		piMeta[k] = v
+	}
+	params.PaymentIntentData = &stripe.CheckoutSessionPaymentIntentDataParams{Metadata: piMeta}
 
 	sess, err := session.New(params)
 	if err != nil {
