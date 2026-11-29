@@ -97,11 +97,28 @@ func (p *PawapayProvider) CreatePayment(ctx context.Context, req contributions.C
 	}
 
 	var result struct {
-		DepositID string `json:"depositId"`
-		Status    string `json:"status"`
+		DepositID     string `json:"depositId"`
+		Status        string `json:"status"`
+		FailureReason *struct {
+			FailureCode    string `json:"failureCode"`
+			FailureMessage string `json:"failureMessage"`
+		} `json:"failureReason"`
 	}
 	if err := p.post(ctx, "/v2/deposits", body, &result); err != nil {
 		return nil, fmt.Errorf("pawapay create deposit: %w", err)
+	}
+	// PawaPay answers HTTP 200 even when it refuses a deposit; the outcome
+	// is in "status". A REJECTED deposit is never stored or prompted, so
+	// treating it as pending would leave the payment waiting for nothing.
+	if result.Status != "ACCEPTED" && result.Status != "DUPLICATE_IGNORED" {
+		reason := result.Status
+		if result.FailureReason != nil {
+			reason = result.FailureReason.FailureCode
+			if result.FailureReason.FailureMessage != "" {
+				reason += ": " + result.FailureReason.FailureMessage
+			}
+		}
+		return nil, fmt.Errorf("pawapay rejected deposit: %s", reason)
 	}
 
 	return &contributions.ContributionPayment{
